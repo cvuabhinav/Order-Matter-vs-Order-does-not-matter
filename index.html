@@ -1,0 +1,284 @@
+import React, { useState } from 'react';
+import { Play, RotateCcw, ChevronRight } from 'lucide-react';
+
+export default function OrderSimulation() {
+  const [bubbleArray, setBubbleArray] = useState([5, 2, 4]);
+  const [bubbleStep, setBubbleStep] = useState(0);
+  const [bubbleHistory, setBubbleHistory] = useState([[5, 2, 4]]);
+  const [bubbleComparisons, setBubbleComparisons] = useState(0);
+  const [bubbleSwaps, setBubbleSwaps] = useState(0);
+  const [isRunning, setIsRunning] = useState(false);
+  const [compareIndices, setCompareIndices] = useState([-1, -1]);
+  
+  const [hashInputA, setHashInputA] = useState([5, 2, 4]);
+  const [hashInputB, setHashInputB] = useState([4, 5, 2]);
+  const [showHashResult, setShowHashResult] = useState(false);
+
+  const resetBubbleSort = () => {
+    setBubbleArray([5, 2, 4]);
+    setBubbleStep(0);
+    setBubbleHistory([[5, 2, 4]]);
+    setBubbleComparisons(0);
+    setBubbleSwaps(0);
+    setIsRunning(false);
+    setCompareIndices([-1, -1]);
+  };
+
+  const bubbleSortStep = () => {
+    if (isRunning) return;
+    
+    const arr = [...bubbleArray];
+    const n = arr.length;
+    let comparisons = bubbleComparisons;
+    let swaps = bubbleSwaps;
+    let currentStep = bubbleStep;
+    
+    const i = Math.floor(currentStep / (n - 1));
+    const j = currentStep % (n - 1);
+    
+    if (i >= n - 1) return;
+    
+    setCompareIndices([j, j + 1]);
+    comparisons++;
+    
+    setTimeout(() => {
+      if (arr[j] > arr[j + 1]) {
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+        swaps++;
+        setBubbleSwaps(swaps);
+      }
+      
+      setBubbleArray(arr);
+      setBubbleHistory([...bubbleHistory, [...arr]]);
+      setBubbleComparisons(comparisons);
+      setBubbleStep(currentStep + 1);
+      setCompareIndices([-1, -1]);
+    }, 600);
+  };
+
+  const runFullBubbleSort = () => {
+    setIsRunning(true);
+    const arr = [...bubbleArray];
+    const history = [[...arr]];
+    let comparisons = bubbleComparisons;
+    let swaps = bubbleSwaps;
+    let delay = 0;
+    
+    for (let i = 0; i < arr.length - 1; i++) {
+      for (let j = 0; j < arr.length - 1 - i; j++) {
+        setTimeout(() => {
+          setCompareIndices([j, j + 1]);
+        }, delay);
+        
+        delay += 600;
+        comparisons++;
+        
+        if (arr[j] > arr[j + 1]) {
+          [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+          swaps++;
+          
+          setTimeout(() => {
+            setBubbleArray([...arr]);
+            setBubbleSwaps(swaps);
+            history.push([...arr]);
+            setBubbleHistory([...history]);
+            setCompareIndices([-1, -1]);
+          }, delay);
+        } else {
+          setTimeout(() => {
+            setCompareIndices([-1, -1]);
+          }, delay);
+        }
+        
+        delay += 200;
+      }
+    }
+    
+    setTimeout(() => {
+      setBubbleComparisons(comparisons);
+      setIsRunning(false);
+    }, delay);
+  };
+
+  const processHashSet = () => {
+    setShowHashResult(true);
+  };
+
+  const resetHashSet = () => {
+    setShowHashResult(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white p-8">
+      <div className="max-w-7xl mx-auto">
+        <h1 className="text-5xl font-bold text-center mb-3 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+          Order Matters vs Order Doesn't Matter
+        </h1>
+        <p className="text-center text-gray-300 mb-12 text-lg">Interactive STEAM Simulation</p>
+        
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* BUBBLE SORT SECTION */}
+          <div className="bg-slate-800 rounded-2xl p-6 shadow-2xl border border-cyan-500/30">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-3xl font-bold text-cyan-400">Bubble Sort</h2>
+              <span className="text-sm bg-cyan-500/20 px-3 py-1 rounded-full">Order MATTERS</span>
+            </div>
+            
+            <p className="text-gray-300 mb-6">
+              Compares adjacent elements and swaps them if they're in the wrong order. The sequence of comparisons affects performance!
+            </p>
+            
+            {/* Array Visualization */}
+            <div className="flex justify-center gap-4 mb-8 h-32 items-end">
+              {bubbleArray.map((num, idx) => (
+                <div key={idx} className="flex flex-col items-center gap-2">
+                  <div 
+                    className={`w-16 h-16 flex items-center justify-center text-2xl font-bold rounded-lg transition-all duration-300 ${
+                      compareIndices.includes(idx) 
+                        ? 'bg-yellow-500 scale-110 shadow-lg shadow-yellow-500/50' 
+                        : 'bg-cyan-600 shadow-lg'
+                    }`}
+                  >
+                    {num}
+                  </div>
+                  {compareIndices[0] === idx && compareIndices[1] === idx + 1 && (
+                    <div className="text-yellow-400 text-sm animate-pulse">↕️</div>
+                  )}
+                </div>
+              ))}
+            </div>
+            
+            {/* Stats */}
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <div className="bg-slate-700 p-4 rounded-lg">
+                <div className="text-gray-400 text-sm">Comparisons</div>
+                <div className="text-3xl font-bold text-cyan-400">{bubbleComparisons}</div>
+              </div>
+              <div className="bg-slate-700 p-4 rounded-lg">
+                <div className="text-gray-400 text-sm">Swaps</div>
+                <div className="text-3xl font-bold text-purple-400">{bubbleSwaps}</div>
+              </div>
+            </div>
+            
+            {/* Controls */}
+            <div className="flex gap-3">
+              <button 
+                onClick={bubbleSortStep}
+                disabled={isRunning || bubbleStep >= 6}
+                className="flex-1 bg-cyan-600 hover:bg-cyan-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-4 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all"
+              >
+                <ChevronRight size={20} />
+                Step Forward
+              </button>
+              <button 
+                onClick={runFullBubbleSort}
+                disabled={isRunning || bubbleStep >= 6}
+                className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-4 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all"
+              >
+                <Play size={20} />
+                Auto Sort
+              </button>
+              <button 
+                onClick={resetBubbleSort}
+                className="bg-slate-700 hover:bg-slate-600 px-4 py-3 rounded-lg transition-all"
+              >
+                <RotateCcw size={20} />
+              </button>
+            </div>
+            
+            <div className="mt-6 text-sm text-gray-400">
+              Step {bubbleStep} of 6 • {bubbleStep >= 6 ? '✓ Sorted!' : 'Sorting in progress...'}
+            </div>
+          </div>
+          
+          {/* HASH SET SECTION */}
+          <div className="bg-slate-800 rounded-2xl p-6 shadow-2xl border border-purple-500/30">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-3xl font-bold text-purple-400">Hash Set</h2>
+              <span className="text-sm bg-purple-500/20 px-3 py-1 rounded-full">Order DOESN'T MATTER</span>
+            </div>
+            
+            <p className="text-gray-300 mb-6">
+              Uses hash functions to store elements instantly. Input order is completely irrelevant to the final result!
+            </p>
+            
+            {/* Input Sequences */}
+            <div className="space-y-6 mb-8">
+              <div>
+                <div className="text-sm text-gray-400 mb-2">Sequence A:</div>
+                <div className="flex justify-center gap-3">
+                  {hashInputA.map((num, idx) => (
+                    <div key={idx} className="w-14 h-14 bg-purple-600 flex items-center justify-center text-xl font-bold rounded-lg shadow-lg">
+                      {num}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="text-center text-2xl text-gray-400">↓</div>
+              
+              <div>
+                <div className="text-sm text-gray-400 mb-2">Sequence B:</div>
+                <div className="flex justify-center gap-3">
+                  {hashInputB.map((num, idx) => (
+                    <div key={idx} className="w-14 h-14 bg-purple-600 flex items-center justify-center text-xl font-bold rounded-lg shadow-lg">
+                      {num}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            
+            {/* Hash Processing */}
+            {showHashResult && (
+              <div className="bg-gradient-to-r from-purple-900/50 to-pink-900/50 p-6 rounded-xl mb-6 border border-purple-500/50 animate-[fadeIn_0.5s]">
+                <div className="text-center mb-4">
+                  <div className="text-sm text-gray-400 mb-2">Hash Set Result:</div>
+                  <div className="text-4xl font-bold text-transparent bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text">
+                    {'{'}2, 4, 5{'}'}
+                  </div>
+                </div>
+                <div className="text-center text-green-400 font-semibold text-lg">
+                  ✓ Both sequences produce IDENTICAL results!
+                </div>
+              </div>
+            )}
+            
+            {/* Controls */}
+            <div className="flex gap-3">
+              <button 
+                onClick={processHashSet}
+                disabled={showHashResult}
+                className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-4 py-3 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all"
+              >
+                <Play size={20} />
+                Process Hash Set
+              </button>
+              <button 
+                onClick={resetHashSet}
+                className="bg-slate-700 hover:bg-slate-600 px-4 py-3 rounded-lg transition-all"
+              >
+                <RotateCcw size={20} />
+              </button>
+            </div>
+            
+            {!showHashResult && (
+              <div className="mt-6 text-sm text-gray-400 text-center">
+                Click "Process Hash Set" to see the magic! ✨
+              </div>
+            )}
+          </div>
+        </div>
+        
+        {/* Summary Section */}
+        <div className="mt-12 bg-gradient-to-r from-slate-800 to-slate-700 rounded-2xl p-8 shadow-2xl border border-gray-700">
+          <h3 className="text-2xl font-bold mb-4 text-center">🎯 The Proof</h3>
+          <p className="text-gray-300 text-center text-lg leading-relaxed max-w-4xl mx-auto">
+            <span className="text-cyan-400 font-semibold">Bubble Sort</span> demonstrates that order matters — each comparison follows a specific sequence, and changing that sequence affects efficiency. 
+            <span className="text-purple-400 font-semibold"> Hash Sets</span> prove order doesn't matter — they use mathematical functions to instantly organize data, making input sequence completely irrelevant.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
